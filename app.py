@@ -46,6 +46,17 @@ Weiter unten: drei **Kernfragen** und der Expander **🔧 Wie wir das erreichen 
 """
 )
 
+# erklaerseite:einfach:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/wenn-nur-der-oberbegriff-steht-erklaert.json, nicht von Hand ändern)
+with st.expander("💬 In einfachen Worten"):
+    st.markdown(
+        """
+Auf einem Werkstattzettel steht nur „etwas mit dem Licht“, nicht welche Lampe. Ähnlich ist es, wenn in einer Krankenakte statt eines genauen Zeichens nur ein Oberbegriff steht. Diese Demo erstellt aus erfundenen Akten eine Rangliste erfundener seltener Krankheiten und vergleicht, wie man mit groben Wörtern umgehen kann: sie überlesen, alle zugehörigen Zeichen ankreuzen oder das Wort als „mindestens eines davon“ rechnen. Den letzten Weg geht der exakte Ranker, der die Regeln kennt, nach denen die Akten entstanden sind. Ein weiterer Weg gibt nur Punkte für gemeinsame Begriffe, seltene zählen mehr. Gezeigt wird, was das Überlesen kostet und wie viel die einfachen Wege zurückholen. Es gibt keine medizinische Beratung.
+
+[Ausführlich und verständlich erklärt, mit Fachteil](https://sebastianhanisch.net/wenn-nur-der-oberbegriff-steht-erklaert.html)
+        """
+    )
+# erklaerseite:einfach:end
+
 st.caption("🔗 Die Adresszeile oben spiegelt Ihre aktuelle Konfiguration wider – einfach kopieren, um ein Szenario zu teilen.")
 
 P.load_permalink_settings()
@@ -212,6 +223,26 @@ gemessene Regel jedes Rankers, nicht für die Methodenklasse. **Keine medizinisc
     )
 
 with st.expander("📐 Mathematische Formulierung"):
+    # erklaerseite:lesehilfe:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/wenn-nur-der-oberbegriff-steht-erklaert.json, nicht von Hand ändern)
+    st.markdown(
+        r"""
+**Lesehilfe.** Gegeben: die Akte eines Patienten (genaue Merkmale und Oberbegriffe), die Häufigkeiten $g$ und der Anteil $u$ grober Angaben. Gesucht: eine Rangliste der Krankheiten $d$.
+
+| Symbol | Bedeutung |
+|---|---|
+| $d$ | Krankheit |
+| $G$, $c$ | Gruppe (Oberbegriff) und eines ihrer Merkmale (Kind) |
+| $g_{dc}$ | Wahrscheinlichkeit, dass das Merkmal $c$ bei Krankheit $d$ aufgeschrieben wird |
+| $q$ | Dokumentationsverlust |
+| $u$ | Anteil der aufgeschriebenen Merkmale, die nur als Oberbegriff stehen |
+| $L_G$ | Menge der Kinder von $G$, die genau in der Akte stehen |
+| $F_G \in \{0,1\}$ | der Oberbegriff von $G$ steht in der Akte |
+| $\pi_d$ | Vorab der Krankheit $d$ (hier gleichverteilt) |
+
+[Schritt für Schritt erklärt, mit Herleitung und Literatur](https://sebastianhanisch.net/wenn-nur-der-oberbegriff-steht-erklaert.html#fachleute)
+        """
+    )
+    # erklaerseite:lesehilfe:end
     st.markdown(
         r"""
 **Lesehilfe.** Gegeben: die Akte eines Patienten (genaue Merkmale und Oberbegriffe), die Häufigkeiten $g$ und der Anteil $u$ grober Angaben. Gesucht: eine Rangliste der Krankheiten $d$.
