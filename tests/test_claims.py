@@ -96,6 +96,13 @@ def test_befund_3_heuristik_holt_einen_teil_zurueck():
     assert f"In {vor} von 18 Zellen mit u > 0 liegt die Heuristik mehr als zwei Standardfehler vor dem Überlesen, in {hinten} dahinter, in {gleich} ohne auflösbaren Unterschied" in row
 
 
+def test_befund_3_recall_1_alle_kinder_gegen_ueberlesen():
+    row = _row(3)
+    n = {u: sum(_v(_c(nd, q, u), "A", "1") < _v(_c(nd, q, u), "I", "1") for nd in C.ND_OPTIONS for q in C.Q_OPTIONS) for u in (0.3, 0.6, 0.9)}
+    assert f"bei u = 0,3 in {n[0.3]} von 6 (Krankheiten, q)-Paaren (Voreinstellung {_f(_v(_c(), 'A', '1'))} gegen {_f(_v(_c(), 'I', '1'))})" in row
+    assert f"bei u = 0,6 in {n[0.6] or 'keinem'} und bei u = 0,9 in {n[0.9] or 'keinem'} dieser Paare" in row
+
+
 def test_befund_4_verlust_nach_krankheiten_und_dokumentationsverlust():
     row = _row(4)
     for nd in C.ND_OPTIONS:

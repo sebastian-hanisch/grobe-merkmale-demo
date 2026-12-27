@@ -124,6 +124,9 @@ getattr(st, v2_kind)(v2_text)
 st.plotly_chart(V.fig_pairs(settings.nd, settings.q, ("X-I", "A-I", "X-A"), f"Wie viel die Heuristik zurückholt ({settings.nd} Krankheiten, q = {ev.num(settings.q)}; vorgerechnet, 10 Welten)"),
                 width="stretch", key="pairs_chart_heur", config=V.CONFIG)
 st.caption(vorgerechnet + " Gepaarte Differenzen über die Welten; die Fehlerbalken sind zwei Standardfehler. Die Heuristik kennt u nicht und rechnet mit den ungeteilten Häufigkeiten.")
+r1_zellen = [(u_v, RES.cell(RES.Settings(nd=settings.nd, q=settings.q, u=u_v))) for u_v in C.U_OPTIONS if u_v > 0]
+st.caption("Verdikt und Abbildung gelten für Recall@5. Auf dem ersten Platz (Recall@1) kann die Heuristik auch hinter dem Überlesen liegen: alle Kinder minus überlesen, vorgerechnet, "
+           + ", ".join(f"u = {ev.num(u_v)}: {ev.spct(RES.pooled(c, 'A', 1) - RES.pooled(c, 'I', 1))}" for u_v, c in r1_zellen) + " Punkte.")
 
 st.markdown("## ❓ Kernfrage 3: Hilft ein Resnik-artiger Ähnlichkeitswert?")
 getattr(st, v3_kind)(v3_text)
@@ -243,22 +246,6 @@ with st.expander("📐 Mathematische Formulierung"):
         """
     )
     # erklaerseite:lesehilfe:end
-    st.markdown(
-        r"""
-**Lesehilfe.** Gegeben: die Akte eines Patienten (genaue Merkmale und Oberbegriffe), die Häufigkeiten $g$ und der Anteil $u$ grober Angaben. Gesucht: eine Rangliste der Krankheiten $d$.
-
-| Symbol | Bedeutung |
-|---|---|
-| $d$ | Krankheit |
-| $G$, $c$ | Gruppe (Oberbegriff) und eines ihrer Merkmale (Kind) |
-| $g_{dc}$ | Wahrscheinlichkeit, dass das Merkmal $c$ bei Krankheit $d$ aufgeschrieben wird |
-| $q$ | Dokumentationsverlust |
-| $u$ | Anteil der aufgeschriebenen Merkmale, die nur als Oberbegriff stehen |
-| $L_G$ | Menge der Kinder von $G$, die genau in der Akte stehen |
-| $F_G \in \{0,1\}$ | der Oberbegriff von $G$ steht in der Akte |
-| $\pi_d$ | Vorab der Krankheit $d$ (hier gleichverteilt) |
-        """
-    )
     st.markdown("Erzeuger (Dokumentationswahrscheinlichkeit, mit Hintergrundrate $b_c = 0{,}01 + 0{,}2\\,(w_c / w_{\\max})^2$, $w_c \\propto \\mathrm{Rang}^{-0{,}8}$, und Profilhäufigkeit $f_{dc}$):")
     st.latex(r"g_{dc} = 1 - \bigl(1 - f_{dc}(1 - q)\bigr)\bigl(1 - b_c\bigr)")
     st.markdown("Ein aufgeschriebenes Merkmal steht genau in der Akte mit Wahrscheinlichkeit $1 - u$, nur als Oberbegriff mit $u$. Exakter Ranker (Wahrscheinlichkeit der Akte, Produkt über die Gruppen):")

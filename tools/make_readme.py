@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT))
 import gmk_constants as C  # noqa: E402
 import gmk_results as RES  # noqa: E402
 
-TESTS_TOTAL = 165
+TESTS_TOTAL = 166
 TESTS_BY_FILE = {}   # Teilzahlen werden nicht genannt (nur die Gesamtzahl)
 
 # Frühere Messung (200 Krankheiten, q = 0,3, fünf Welten × 1500 Patienten, NumPy-Zufall): Recall@1 und Recall@5 in Prozent je u und Ranker; Anteil grober Angaben in Prozent.
@@ -126,6 +126,8 @@ def befunde() -> dict:
         for rk, k1, k5 in (("X", row["x1"], row["x"]), ("I", row["i1"], row["i"]), ("A", row["a1"], row["a"])):
             shifts += [abs(k1 - ALT[u][rk][0]), abs(k5 - ALT[u][rk][1])]
     z["shift_max"] = max(shifts)
+    # Recall@1: in wie vielen (Krankheiten, q)-Paaren liegt „alle Kinder“ im Mittel unter dem Überlesen (je u)?
+    z["r1_hinten"] = {u: sum(r(cell(nd, q, u), "A", 1) < r(cell(nd, q, u), "I", 1) for nd in C.ND_OPTIONS for q in C.Q_OPTIONS) for u in (0.3, 0.6, 0.9)}
     return z
 
 
@@ -160,7 +162,7 @@ def build() -> str:
     add("")
     add("## Warum dieses Problem")
     add("")
-    add("Klinische Akten nennen ein Symptom oft nur auf der Ebene eines Oberbegriffs. Ein Ranker, der solche Angaben nicht kennt, überliest sie oder rät. **Kernfrage 1:** Was kostet es, grobe Angaben zu überlesen? "
+    add("Eine Akte kann ein Symptom nur auf der Ebene eines Oberbegriffs nennen. Ein Ranker, der solche Angaben nicht kennt, überliest sie oder rät. **Kernfrage 1:** Was kostet es, grobe Angaben zu überlesen? "
         "**Kernfrage 2:** Holt die einfache Heuristik „Oberbegriff = alle Kinder“ den Verlust zurück? **Kernfrage 3:** Hilft ein Resnik-artiger Ähnlichkeitswert?")
     add("")
     add("## Befunde und Korrekturen gegenüber der früheren Messung")
@@ -257,7 +259,9 @@ def build() -> str:
         f"das sind {f(ur[0]['back_share'], 0)} / {f(ur[1]['back_share'], 0)} / {f(ur[2]['back_share'], 0)} Prozent des Verlusts; der Rest bleibt verloren (exakt − alle Kinder {sf(pair(cell(u=0.3), 'X-A')[0])} / "
         f"{sf(pair(cell(u=0.6), 'X-A')[0])} / {sf(pair(cell(u=0.9), 'X-A')[0])}). In {cnt['A-I'][0]} von 18 Zellen mit u > 0 liegt die Heuristik mehr als zwei Standardfehler vor dem Überlesen, in {cnt['A-I'][1]} dahinter, "
         f"in {cnt['A-I'][2]} ohne auflösbaren Unterschied. Die Ausnahme: "
-        + "; ".join(f"{nd} Krankheiten, q = {f(q)}, u = {f(u)}: {sf(m, 2)} ± {f(se, 2)}" for nd, q, u, m, se in z["odd"]) + ". | `test_befund_3_*` |")
+        + "; ".join(f"{nd} Krankheiten, q = {f(q)}, u = {f(u)}: {sf(m, 2)} ± {f(se, 2)}" for nd, q, u, m, se in z["odd"])
+        + f". Diese Zahlen sind Recall@5. Bei Recall@1 (erster Platz, Mittel der zehn Welten) liegt alle Kinder unter dem Überlesen: bei u = 0,3 in {z['r1_hinten'][0.3]} von 6 (Krankheiten, q)-Paaren "
+        f"(Voreinstellung {f(ur[0]['a1'])} gegen {f(ur[0]['i1'])}), bei u = 0,6 in {z['r1_hinten'][0.6] or 'keinem'} und bei u = 0,9 in {z['r1_hinten'][0.9] or 'keinem'} dieser Paare. | `test_befund_3_*` |")
     add("| 4 | Wie hängt der Verlust an der Zahl der Krankheiten und am Dokumentationsverlust? | Verlust (exakt − überlesen, Recall@5) bei u = 0,3 / 0,6 / 0,9: "
         + "; ".join(f"{nd} Krankheiten, q = {f(q)}: {' / '.join(sf(v[0]) for v in z['grid'][(nd, q)][1:])}" for nd in C.ND_OPTIONS for q in C.Q_OPTIONS)
         + ". Der Verlust ist in allen sechs (Krankheiten, q)-Paaren bei u = 0,3 kleiner als bei u = 0,6 und dort kleiner als bei u = 0,9. | `test_befund_4_*` |")
